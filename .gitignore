@@ -1,0 +1,21 @@
+# Binarios compilados
+secuencial
+openmp_ia
+optimizado
+optimizado_escalar
+optimizado_novec
+histograma
+false_sharing
+*.o
+
+# Imágenes crudas grandes (regenerables)
+*.ppm
+
+# Reportes de vectorización temporales
+vec_report.txt
+
+# Artefactos del reporte
+reporte/Reporte_Tecnico.pdf
+
+# Sistema
+.DS_Store
