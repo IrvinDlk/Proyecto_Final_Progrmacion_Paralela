@@ -1,0 +1,3 @@
+hilos,tiempo_A,tiempo_B,tiempo_total,speedup,eficiencia
+1,0.062392,0.119216,0.182150,0.7725,0.7725
+2,0.061317,0.115922,0.177793,0.7914,0.3957
