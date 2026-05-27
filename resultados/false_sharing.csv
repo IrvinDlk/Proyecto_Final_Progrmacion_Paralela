@@ -1,7 +1,7 @@
-Hilos=1  iteraciones_por_hilo=200000000
+Hilos=4  iteraciones_por_hilo=200000000
 sizeof(ContadorPad)=64 bytes (debe ser multiplo de 64)
 caso,tiempo_seg
-contiguo_false_sharing,0.072848
-padding_sin_false_sharing,0.074060
-speedup_padding,0.98x
-(checksum 200000000 200000000)
+contiguo_false_sharing,1.474840
+padding_sin_false_sharing,0.445845
+speedup_padding,3.31x
+(checksum 800000000 800000000)

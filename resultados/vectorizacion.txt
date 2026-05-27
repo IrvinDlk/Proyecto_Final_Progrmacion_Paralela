@@ -1,6 +1,5 @@
 src/optimizado.c:113:25: optimized: loop vectorized using 32 byte vectors
 src/optimizado.c:113:25: optimized: loop vectorized using 16 byte vectors
-src/optimizado.c:116:25: optimized: loop vectorized using 32 byte vectors
 src/optimizado.c:136:39: optimized: loop vectorized using 32 byte vectors
 src/optimizado.c:152:26: optimized: loop vectorized using 32 byte vectors
 src/optimizado.c:152:26: optimized: loop vectorized using 16 byte vectors

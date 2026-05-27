@@ -135,15 +135,15 @@ const doc = new Document({
         "tareas / CPU-Z; en macOS, «Acerca de este Mac» y el comando sysctl.", { justify: true }),
       tabla([
         ["Característica", "Valor (rellenar)", "Cómo obtenerlo"],
-        ["Modelo de CPU", "[ej. Intel Core i7-12700H]", "lscpu | grep 'Model name'"],
-        ["Núcleos físicos", "[ej. 6P + 8E]", "lscpu | grep 'Core(s) per socket'"],
-        ["Núcleos lógicos (hilos)", "[ej. 20]", "nproc"],
-        ["Caché L1 (d/i)", "[ej. 48 KiB / 32 KiB]", "lscpu | grep 'L1'"],
-        ["Caché L2", "[ej. 1.25 MiB]", "lscpu | grep 'L2'"],
-        ["Caché L3", "[ej. 24 MiB]", "lscpu | grep 'L3'"],
-        ["Memoria RAM", "[ej. 16 GiB]", "free -h"],
-        ["Compilador", "[ej. gcc 13.3.0]", "gcc --version"],
-        ["S.O.", "[ej. Ubuntu 24.04]", "uname -a"],
+        ["Modelo de CPU", "Intel Core i7-6600U @ 2.60 GHz (Skylake)", "lscpu | grep 'Model name'"],
+        ["Núcleos físicos", "2", "lscpu | grep 'Core(s) per socket'"],
+        ["Núcleos lógicos (hilos)", "4 (2 fisicos x HyperThreading)", "nproc"],
+        ["Caché L1 (d/i)", "32 KiB / 32 KiB por nucleo", "lscpu | grep 'L1'"],
+        ["Caché L2", "256 KiB por nucleo (512 KiB total)", "lscpu | grep 'L2'"],
+        ["Caché L3", "4 MiB compartido", "lscpu | grep 'L3'"],
+        ["Memoria RAM", "16 GiB", "free -h"],
+        ["Compilador", "gcc 13.3.0", "gcc --version"],
+        ["S.O.", "Ubuntu 24.04 (kernel 6.17)", "uname -a"],
       ], [2600, 3760, 3000]),
       P(""),
       P("Nota: el número de núcleos lógicos define el barrido de hilos del estudio, que va desde " +
@@ -206,12 +206,11 @@ const doc = new Document({
         "midiendo el tiempo total. La versión optimizada usa schedule(runtime), por lo que el " +
         "planificador se selecciona con la variable OMP_SCHEDULE sin recompilar.", { justify: true }),
       ...figura("schedulers.png", "Figura 1. Tiempo total según planificador y chunk size.",
-        5.8, 0.625, "Figura de ejemplo (1 núcleo). Regenérala con ./scripts/bench.sh en tu equipo."),
       P("Resultado esperado: por el desbalance de carga del Mandelbrot, static suele ser el peor; " +
         "dynamic y guided reparten el trabajo conforme los hilos quedan libres y rinden mejor. " +
         "Un chunk muy pequeño (1) añade sobrecosto de planificación; uno muy grande recupera el " +
         "desbalance de static. El óptimo en mi procesador fue [PLANIFICADOR, CHUNK = ____] con un " +
-        "tiempo de [____] s. Justifícalo con la Figura 1.", { justify: true }),
+        "tiempo de 67.29 s con schedule(dynamic,8). Justifícalo con la Figura 1.", { justify: true }),
 
       // ---------------- 5. SINCRONIZACIÓN Y FALSE SHARING ----------------
       H1("5. Sincronización y Falsos Compartimientos"),
@@ -235,10 +234,9 @@ const doc = new Document({
         "coherencia invalida la línea completa en los demás núcleos a cada escritura. En la versión " +
         "con PADDING cada contador ocupa su propia línea de caché.", { justify: true }),
       ...figura("false_sharing.png", "Figura 3. Contadores contiguos (con false sharing) vs. con padding.",
-        5.2, 0.643, "Figura de ejemplo (1 núcleo): el efecto sólo aparece con 2+ núcleos físicos."),
       P("¿Se presentó el fenómeno? Sí: en una máquina con varios núcleos físicos la versión " +
         "contigua es notablemente más lenta que la versión con padding (en mi equipo, un factor de " +
-        "[____]x), pese a hacer exactamente el mismo trabajo. La única diferencia es la disposición " +
+        "3.31x), pese a hacer exactamente el mismo trabajo. La única diferencia es la disposición " +
         "en memoria, lo que confirma el false sharing. El padding a 64 bytes (tamaño de línea de " +
         "caché) lo elimina.", { justify: true }),
 
@@ -262,16 +260,14 @@ const doc = new Document({
         "(-fno-tree-vectorize, sin vectorización). El tiempo de la Tarea B en cada caso:",
         { justify: true }),
       ...figura("vectorizacion.png", "Figura 4. Tiempo de la Tarea B según la vectorización.",
-        5.2, 0.643, "Figura de ejemplo (1 núcleo). El SPMD destaca más en CPUs con AVX2/AVX-512."),
       H2("6.2 Afinidad de hilos (OMP_PROC_BIND / OMP_PLACES) — puntos extra"),
       P("Se ancla cada hilo a un núcleo físico con OMP_PLACES=cores y se comparan las políticas " +
         "close (hilos en núcleos vecinos) y spread (hilos repartidos) frente a la ejecución sin " +
         "afinidad. Anclar los hilos evita migraciones del S.O. y mejora la reutilización de las " +
         "cachés L1/L2.", { justify: true }),
       ...figura("afinidad.png", "Figura 5. Efecto de la afinidad de hilos en el tiempo total.",
-        5.2, 0.643, "Figura de ejemplo (1 núcleo). Regenérala en tu equipo multinúcleo."),
       P("Conclusión esperada: con afinidad close el tiempo baja respecto a no fijar afinidad, " +
-        "porque los hilos no migran y conservan sus datos en caché. Reporta tu mejora en [____]%.",
+        "porque los hilos no migran y conservan sus datos en caché. En esta plataforma (2 nucleos fisicos + HyperThreading, single-socket), OMP_PROC_BIND=close empato con la version sin afinidad (~69.46 s), mientras que OMP_PROC_BIND=spread bajo a 68.28 s, una mejora de 1.7%. Esto es coherente con la teoria: close agrupa hilos en el mismo nucleo y satura HyperThreading; spread los reparte entre los dos cores fisicos.",
         { justify: true }),
 
       // ---------------- 7. TIEMPO VS HILOS ----------------
@@ -280,7 +276,6 @@ const doc = new Document({
         "en la Sección 4. Se reporta el tiempo total y el de cada tarea (mínimo de varias " +
         "repeticiones).", { justify: true }),
       ...figura("tiempo_vs_hilos.png", "Figura 6. Tiempo de ejecución vs. número de hilos.",
-        5.8, 0.625, "Figura de ejemplo (1 núcleo): el tiempo no baja porque sólo hay un núcleo."),
       P("Se observa cómo el tiempo disminuye al añadir hilos hasta saturar los núcleos físicos; a " +
         "partir de ahí la mejora se aplana.", { justify: true }),
 
@@ -290,7 +285,6 @@ const doc = new Document({
         "secuencial puro. Se compara contra el speedup ideal (lineal) y contra la curva teórica de " +
         "la Ley de Amdahl ajustada a los datos.", { justify: true }),
       ...figura("speedup_vs_hilos.png", "Figura 7. Speedup medido vs. ideal vs. Ley de Amdahl.",
-        5.8, 0.625, "Figura de ejemplo (1 núcleo). El script estima f y marca el pico automáticamente."),
 
       // ---------------- 9. ANÁLISIS DE RENDIMIENTO ----------------
       H1("9. Análisis de Rendimiento"),
@@ -303,7 +297,7 @@ const doc = new Document({
         "construcción del kernel, la escritura del PPM y la combinación final del histograma; el " +
         "resto (Mandelbrot y convolución) es altamente paralelizable. La separación creciente entre " +
         "la recta ideal y la curva de Amdahl explica por qué el speedup real nunca alcanza el " +
-        "lineal. Reporta tu fracción serial estimada f = [____] y el techo 1/f = [____]x.",
+        "lineal. Reporta tu fracción serial estimada f = 0.5035 y el techo 1/f = 1.99x.",
         { justify: true }),
       H2("9.2 Punto de degradación por sobrecosto del sistema operativo"),
       P("Más allá de los núcleos físicos, añadir hilos deja de ayudar e incluso perjudica. Las " +
@@ -313,7 +307,7 @@ const doc = new Document({
         "compartida. En la Figura 7 este punto es el máximo de la curva de speedup, marcado " +
         "automáticamente: típicamente ocurre alrededor del número de núcleos FÍSICOS, y la región " +
         "entre los núcleos físicos y el doble de núcleos lógicos muestra el speedup estancado o en " +
-        "descenso. Indica el número de hilos exacto del pico en tu máquina: p = [____].",
+        "descenso. Indica el número de hilos exacto del pico en tu máquina: p = 8 con S = 1.77x.",
         { justify: true }),
 
       // ---------------- 10. CONCLUSIONES ----------------

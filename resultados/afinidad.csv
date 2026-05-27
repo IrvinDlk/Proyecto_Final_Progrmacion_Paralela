@@ -1,4 +1,4 @@
 config,tiempo_total
-sin_afinidad,0.175907
-close_cores,0.179267
-spread_cores,0.178774
+sin_afinidad,69.453579
+close_cores,69.475943
+spread_cores,68.280528

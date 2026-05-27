@@ -1,6 +1,6 @@
-Hilos=1  Pixeles=230400
-metodo,tiempo_seg,total_contado,correcto(esperado=230400)
-sin_sync,0.000103,230400,si
-critical,0.005879,230400,si
-atomic,0.001476,230400,si
-reduction,0.000093,230400,si
+Hilos=4  Pixeles=33177600
+metodo,tiempo_seg,total_contado,correcto(esperado=33177600)
+sin_sync,0.126704,31130910,NO
+critical,1.895883,33177600,si
+atomic,0.366797,33177600,si
+reduction,0.011538,33177600,si
